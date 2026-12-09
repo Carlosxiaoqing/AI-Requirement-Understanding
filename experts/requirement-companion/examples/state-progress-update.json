@@ -1,0 +1,13 @@
+{
+  "event_id": "synthetic-progress-002",
+  "expected_revision": 1,
+  "summary": "虚构示例，用户表示模板和签字要求已确认、材料已填写并提交，仍等收件确认",
+  "tasks": [
+    {"id": "T001", "status": "done", "completion_note": "虚构用户反馈，经办人已发来本次模板并确认签字要求"},
+    {"id": "T002", "status": "done", "completion_note": "虚构用户反馈，必填项目及所需签字已补齐"},
+    {"id": "T003", "status": "waiting", "notes": "虚构用户反馈，材料已提交，尚未收到收件确认"}
+  ],
+  "questions": [
+    {"id": "Q001", "status": "answered", "answer": "虚构用户反馈，使用经办人本轮发来的本次模板及其签字要求"}
+  ]
+}

@@ -1,0 +1,2 @@
+0a69e301d4d8a9009a9336ed4458811b2e00e6368836f84b27bb2eb45add1376  workbuddy-requirement-companion-v1.0.0.zip
+26ea6b0efedacdc931f7b641bf0562ba059b831ae7fdd84bbb27e414998d2aaa  workbuddy-requirement-companion-skill-v1.0.0.zip

@@ -1,0 +1,30 @@
+{
+  "event_id": "synthetic-plan-001",
+  "expected_revision": 0,
+  "summary": "虚构示例，用户明确交齐本次材料的目标，并提供退回邮件",
+  "goal": {
+    "text": "交齐本次采购材料",
+    "status": "confirmed",
+    "success_criteria": ["补齐预算确认单", "收到完整材料的收件反馈"],
+    "confirmation_note": "虚构示例中的用户明确表示先把这次材料交齐"
+  },
+  "sources": [
+    {"id": "S001", "name": "虚构退回邮件", "location": "sample-materials/procurement-return.eml，正文第2至3行", "reading_status": "read", "coverage": "已读邮件正文，附件只登记，正文尚未读取"}
+  ],
+  "facts": [
+    {"id": "F001", "text": "本次缺预算确认单", "kind": "confirmed", "source_refs": ["S001"]},
+    {"id": "F002", "text": "要求2026年12月18日前交回，审批通过时间未知", "kind": "confirmed", "source_refs": ["S001"]}
+  ],
+  "questions": [
+    {"id": "Q001", "text": "本次使用哪个预算单模板，签字人是谁", "status": "open"}
+  ],
+  "tasks": [
+    {"id": "T001", "title": "向经办人确认预算单模板和签字要求", "why": "先明确本次适用要求", "acceptance": "收到本次适用模板及签字要求", "status": "todo", "depends_on": [], "source_refs": ["S001"]},
+    {"id": "T002", "title": "填写并补齐预算确认单", "why": "补上退回邮件指出的材料", "acceptance": "按本次要求填写完整并取得所需签字", "status": "todo", "depends_on": ["T001"], "source_refs": ["S001"]},
+    {"id": "T003", "title": "提交完整材料并确认收件", "why": "完成本次材料补齐", "acceptance": "收到完整材料的收件确认", "status": "todo", "depends_on": ["T002"], "source_refs": ["S001"]}
+  ],
+  "decisions": [
+    {"id": "D001", "text": "当前先处理本次材料提交", "reason": "用户已经明确此次目标"}
+  ],
+  "notes": "本事项为虚构演示。实际工作中的金额、时间、人员与要求需以用户提供的真实材料为准。"
+}

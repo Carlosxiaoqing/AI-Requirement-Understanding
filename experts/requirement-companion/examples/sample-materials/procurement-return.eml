@@ -1,0 +1,27 @@
+From: =?utf-8?b?5rWL6K+V57uP5Yqe5Lq6?= <coordinator@example.com>
+To: =?utf-8?b?5rWL6K+V55Sz6K+35Lq6?= <applicant@example.com>
+Date: Tue, 08 Dec 2026 09:00:00 +0800
+Subject: =?utf-8?b?6Jma5p6E5rWL6K+V77ya6YeH6LSt5p2Q5paZ6YCA5Zue?=
+Message-ID: <synthetic-procurement@example.com>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===============6517932034950905311=="
+
+--===============6517932034950905311==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+本邮件用于测试。
+本次请补预算确认单，2026年12月18日前交回。
+审批通过日期尚未确定。
+> 旧消息曾说按历史样例即可，请以本次适用要求为准。
+
+--===============6517932034950905311==
+Content-Type: text/plain
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="budget-template.txt"
+MIME-Version: 1.0
+
+6Jma5p6E6ZmE5Lu244CC5qih5p2/57yW5Y+3Qi0yMDI277yM562+5a2X5Lq65LuN6ZyA56Gu6K6k
+44CC
+
+--===============6517932034950905311==--

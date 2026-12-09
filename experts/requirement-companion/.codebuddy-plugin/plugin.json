@@ -1,0 +1,39 @@
+{
+  "name": "requirement-companion",
+  "version": "1.0.0",
+  "description": "Chinese-first requirements companion for work and daily life. Guides context elicitation, reads evidence, clarifies goals, builds actionable plans, updates progress from conversation and produces reviewable handoffs.",
+  "author": {"name": "Carlosxiaoqing"},
+  "agents": ["./agents/requirement-companion.md"],
+  "skills": [
+    "./skills/rc-context-intake",
+    "./skills/rc-document-evidence",
+    "./skills/rc-requirement-planning",
+    "./skills/rc-progress-tracking",
+    "./skills/rc-review-learning"
+  ],
+  "expertType": "agent",
+  "agentName": "requirement-companion",
+  "displayName": {"zh": "需求理解与推进专家", "en": "Requirements Companion"},
+  "profession": {"zh": "需求理解与行动规划", "en": "Requirements and Action Planning"},
+  "displayDescription": {
+    "zh": "引导补充工作与生活背景，核对材料来源，讲清需求并拆成可执行步骤，通过对话更新待办进度与复盘记录。",
+    "en": "Clarify context, read source material, explain requirements, plan practical steps, update progress from conversation and retain review notes."
+  },
+  "avatar": "avatars/expert.png",
+  "categoryId": "09-OperationsHR",
+  "defaultInitPrompt": {
+    "zh": "我有件事说不太清楚，请带我一步步理清楚，再告诉我先做什么。",
+    "en": "Help me understand this situation and work out the next practical step."
+  },
+  "plugin": "requirement-companion",
+  "tags": [
+    {"zh": "背景引导", "en": "Context"},
+    {"zh": "需求拆分", "en": "Requirements"},
+    {"zh": "待办推进", "en": "Progress"}
+  ],
+  "quickPrompts": [
+    {"zh": "我有件事说不太清楚，请带我一步步理清楚，再告诉我先做什么。", "en": "Help me understand this situation and work out the next practical step."},
+    {"zh": "我有聊天记录和几份文件，请先帮我整理背景、找出矛盾，再确认接下来要做什么。", "en": "Review these conversations and files, identify context gaps and conflicts, and help me plan."},
+    {"zh": "帮我更新这件事的进度，讲清楚现在卡在哪里，再整理一份复盘记录。", "en": "Update progress, explain what is blocked and prepare a review note."}
+  ]
+}
