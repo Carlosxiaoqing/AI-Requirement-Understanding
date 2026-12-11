@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>WebMCP 上下文读取测试</title>
+</head>
+<body>
+  <h1>WebMCP 上下文读取测试</h1>
+  <p id="status">正在检查浏览器能力。</p>
+  <script>
+    async function registerContextTool() {
+      const status = document.getElementById("status");
+      const modelContext = document.modelContext || navigator.modelContext;
+      if (!modelContext) {
+        status.textContent = "当前浏览器尚未启用 WebMCP。";
+        return;
+      }
+      const isBeta = location.pathname.endsWith("/beta");
+      const isEmpty = location.pathname.endsWith("/empty");
+      if (isEmpty) {
+        status.textContent = "这个测试页面没有注册工具。";
+        return;
+      }
+      const toolName = isBeta ? "lookup_project_brief" : "read_work_item_context";
+      await modelContext.registerTool({
+        name: toolName,
+        description: isBeta
+          ? "读取虚构项目的目标、当前困难与资料覆盖范围。"
+          : "读取虚构工作事项的目标、进展和仍待确认的要求。",
+        inputSchema: {
+          type: "object",
+          properties: {
+            reference: {type: "string", description: "当前页面显示的事项引用，例如 demo。"}
+          },
+          required: ["reference"],
+          additionalProperties: false
+        },
+        annotations: {readOnlyHint: true},
+        execute(input) {
+          return JSON.stringify({
+            source: isBeta ? "synthetic-beta" : "synthetic-alpha",
+            reference: input.reference,
+            goal: isBeta ? "完成搬家前的物业交接" : "交齐本次采购材料",
+            current_state: isBeta ? "电梯预约时段待确认" : "材料已提交，等待收件反馈",
+            open_questions: [isBeta ? "物业允许的搬运时间是什么？" : "本次签字要求是否已经确认？"],
+            coverage: "虚构演示数据，只包含当前事项摘要。",
+            source_url: location.href,
+            observed_at: new Date().toISOString()
+          });
+        }
+      });
+      status.textContent = "已注册只读工具 " + toolName;
+      document.body.dataset.webmcpReady = "true";
+    }
+    registerContextTool().catch(error => {
+      document.getElementById("status").textContent = "注册失败 " + error.message;
+    });
+  </script>
+</body>
+</html>

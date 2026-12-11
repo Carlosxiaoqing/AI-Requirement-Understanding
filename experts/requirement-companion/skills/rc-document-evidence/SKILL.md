@@ -3,7 +3,7 @@ name: rc-document-evidence
 description: Read and reconcile provided DOCX, PPTX, XLSX, PDF, TXT, Markdown, CSV and EML files with source locations, coverage records and explicit parsing limitations. Use for multi-file context, long conversations, email threads and conflicting versions.
 description_zh: 解读多格式材料，保留来源位置与读取覆盖范围，识别版本冲突和读取疑点。
 description_en: Read documents with traceable evidence and coverage accounting.
-version: "1.0.0"
+version: "1.1.0"
 author: Carlosxiaoqing
 display_name: 材料解读与依据核对
 display_name_en: Document Evidence

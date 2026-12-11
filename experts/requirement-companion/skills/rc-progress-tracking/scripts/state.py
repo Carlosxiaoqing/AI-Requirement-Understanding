@@ -219,7 +219,15 @@ def render(state):
     for source in state["sources"]:
         lines.append(f"- {one_line(source['id'])} {one_line(source['name'])}")
         reading_labels = {"unread": "尚未阅读", "partial": "已读部分内容", "read": "已读所述范围", "failed": "读取失败"}
-        for key, label in (("location", "位置"), ("reading_status", "阅读状态"), ("coverage", "覆盖范围"), ("notes", "补充")):
+        for key, label in (
+            ("location", "位置"),
+            ("url", "网页来源"),
+            ("tool_name", "读取工具"),
+            ("observed_at", "读取时间"),
+            ("reading_status", "阅读状态"),
+            ("coverage", "覆盖范围"),
+            ("notes", "补充"),
+        ):
             if source.get(key):
                 value = reading_labels[source[key]] if key == "reading_status" else source[key]
                 lines.append(f"  {label} {one_line(value)}")

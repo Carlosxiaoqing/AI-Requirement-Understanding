@@ -3,7 +3,7 @@ name: rc-review-learning
 description: Produce understandable current-state summaries, evidence-based reviews, reusable lessons and self-contained session handoffs. Use when the user asks for the full picture, progress, retrospective, learning or continuation in another conversation.
 description_zh: 输出当前全貌、依据清楚的复盘、可复用经验和新会话接续记录。
 description_en: Create current-state reviews, lessons and portable handoffs.
-version: "1.0.0"
+version: "1.1.0"
 author: Carlosxiaoqing
 display_name: 全貌复盘与经验沉淀
 display_name_en: Review and Learning

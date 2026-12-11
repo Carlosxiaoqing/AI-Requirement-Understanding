@@ -267,6 +267,60 @@ class StateTests(unittest.TestCase):
         self.assertEqual((self.directory / "state.json").read_bytes(), original)
         self.assertFalse(list(self.directory.glob(".write-*")))
 
+    def test_web_evidence_metadata_survives_save_and_export(self):
+        source = {
+            "id": "S-WEB-001", "name": "虚构工作台事项", "kind": "webmcp",
+            "url": "https://example.com/tasks/demo", "tool_name": "read_context",
+            "observed_at": "2026-12-01T09:00:00+00:00",
+            "reading_status": "partial", "coverage": "已读正文，讨论尚未读取",
+        }
+        store.apply_update(self.directory, self.update(sources=[source]))
+        self.assertEqual(store.load(self.directory)["sources"][0], source)
+        view = (self.directory / "current.md").read_text()
+        self.assertIn("https://example.com/tasks/demo", view)
+        self.assertIn("read_context", view)
+        self.assertIn("讨论尚未读取", view)
+
+
+class WebContextPackageTests(unittest.TestCase):
+    def connector(self):
+        return json.loads((ROOT / "connections/workbuddy-mcp.json").read_text())["mcpServers"]["rc-webmcp"]
+
+    def test_bridge_is_pinned_and_webmcp_enabled(self):
+        connector = self.connector()
+        self.assertEqual(connector["command"], "npx")
+        self.assertIn("chrome-devtools-mcp@1.16.0", connector["args"])
+        self.assertIn("--categoryExperimentalWebmcp=true", connector["args"])
+        self.assertIn("--autoConnect", connector["args"])
+        self.assertFalse(any("InsecureCerts" in arg or "ignore-certificate" in arg for arg in connector["args"]))
+
+    def test_windows_configuration_preserves_bridge_arguments(self):
+        connector = json.loads((ROOT / "connections/workbuddy-mcp-windows.json").read_text())["mcpServers"]["rc-webmcp"]
+        self.assertEqual(connector["command"], "cmd")
+        self.assertEqual(connector["args"][:2], ["/c", "npx"])
+        self.assertEqual(connector["args"][2:], self.connector()["args"])
+
+    def test_plugin_and_manual_connector_match(self):
+        plugin = ROOT / ".mcp.json"
+        if plugin.exists():
+            server = json.loads(plugin.read_text())["mcpServers"]["rc-webmcp"]
+            runtime = {key: value for key, value in server.items() if key != "x-workbuddy"}
+            self.assertEqual(runtime, self.connector())
+            self.assertEqual(server["x-workbuddy"]["auth"]["type"], "none")
+            manifest = json.loads((ROOT / ".codebuddy-plugin/plugin.json").read_text())
+            self.assertEqual(manifest["dependencies"]["mcpServers"], "./.mcp.json")
+        else:
+            self.assertTrue((ROOT / "SKILL.md").exists())
+            self.assertTrue((ROOT / "connections/workbuddy-mcp.json").exists())
+
+    def test_generic_workflow_and_connection_guide_are_bundled(self):
+        skill = ROOT / "skills/rc-web-context/SKILL.md"
+        text = skill.read_text(encoding="utf-8")
+        self.assertIn("list_webmcp_tools", text)
+        self.assertIn("execute_webmcp_tool", text)
+        self.assertNotIn("workspace.jianguoyun.com", text)
+        self.assertTrue((skill.parent / "references/connection-guide.md").exists())
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

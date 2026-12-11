@@ -1,0 +1,25 @@
+{
+  "verified_at": "2026-12-11T09:04:28.436071+00:00",
+  "browser_version": "156.0.8078.79",
+  "bridge_version": "1.16.0",
+  "transport": "real MCP stdio and Chrome DevTools connection",
+  "checks": [
+    {
+      "page": "http://127.0.0.1:43149/alpha",
+      "tool": "read_work_item_context",
+      "expected_source": "synthetic-alpha",
+      "passed": true
+    },
+    {
+      "page": "http://localhost:43149/beta",
+      "tool": "lookup_project_brief",
+      "expected_source": "synthetic-beta",
+      "passed": true
+    },
+    {
+      "scenario": "no cross-page tool leakage",
+      "passed": true
+    }
+  ],
+  "private_site_authenticated_test": "not performed"
+}

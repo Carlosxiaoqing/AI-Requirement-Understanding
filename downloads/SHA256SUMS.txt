@@ -1,2 +1,4 @@
-0a69e301d4d8a9009a9336ed4458811b2e00e6368836f84b27bb2eb45add1376  workbuddy-requirement-companion-v1.0.0.zip
 26ea6b0efedacdc931f7b641bf0562ba059b831ae7fdd84bbb27e414998d2aaa  workbuddy-requirement-companion-skill-v1.0.0.zip
+71ad9a82eff49846c16c70f83fe8c21c504ac2caadb90f5798f58e91e38cfaf1  workbuddy-requirement-companion-skill-v1.1.0.zip
+0a69e301d4d8a9009a9336ed4458811b2e00e6368836f84b27bb2eb45add1376  workbuddy-requirement-companion-v1.0.0.zip
+d0a2f0b9fd871b713e727c951aabb74b7e97583bc7cdefbe359ff242c5c8d5bf  workbuddy-requirement-companion-v1.1.0.zip

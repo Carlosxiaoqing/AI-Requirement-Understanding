@@ -27,6 +27,14 @@ def validate():
     assert manifest["defaultInitPrompt"] == manifest["quickPrompts"][0]
     assert len(manifest["tags"]) == len(manifest["quickPrompts"]) == 3
     assert json.loads((ROOT / "settings.json").read_text())["agent"] == manifest["agentName"]
+    connector = json.loads((ROOT / ".mcp.json").read_text(encoding="utf-8"))
+    client_connector = json.loads((ROOT / "connections/workbuddy-mcp.json").read_text(encoding="utf-8"))
+    assert manifest["dependencies"]["mcpServers"] == "./.mcp.json"
+    assert {
+        key: value for key, value in connector["mcpServers"]["rc-webmcp"].items()
+        if key != "x-workbuddy"
+    } == client_connector["mcpServers"]["rc-webmcp"]
+    assert 40 <= len(manifest["displayDescription"]["zh"]) <= 50
     for relative in manifest["agents"] + manifest["skills"] + [manifest["avatar"]]:
         target = (ROOT / relative).resolve()
         assert target.is_relative_to(ROOT), relative
@@ -39,6 +47,7 @@ def validate():
         name = re.search(r"^name: (.+)$", text, re.M).group(1).strip('"\'')
         assert name == path.parent.name, str(path)
         assert "description:" in text.split("---", 2)[1]
+        assert f'version: "{manifest["version"]}"' in text.split("---", 2)[1]
         names.append(name)
     agent = (ROOT / manifest["agents"][0]).read_text(encoding="utf-8")
     mounted = re.search(r"^skills: \[(.+)\]$", agent, re.M).group(1)
@@ -61,11 +70,11 @@ def archive_directory(directory, destination):
         assert all(not name.startswith("/") and ".." not in Path(name).parts for name in archive.namelist())
 
 
-def compatibility_skill(destination):
+def compatibility_skill(destination, manifest):
     destination.mkdir()
     for source in files_in(ROOT):
         relative = source.relative_to(ROOT)
-        if relative.parts[0] in {".codebuddy-plugin", "agents", "avatars"} or relative.name == "settings.json":
+        if relative.parts[0] in {".codebuddy-plugin", "agents", "avatars"} or relative.name in {"settings.json", ".mcp.json"}:
             continue
         if source.name in {"build_bundle.py", "先读我.md"}:
             continue
@@ -85,12 +94,16 @@ def compatibility_skill(destination):
             shutil.copyfile(source, target)
     body = (ROOT / "专家说明.txt").read_text(encoding="utf-8")
     body = body.replace("skills/rc-", "modules/rc-").replace("/SKILL.md", "/workflow.md")
+    body = body.replace(
+        "主包附带 `.mcp.json` 及 `connections/` 下的通用配置。",
+        "当前技能包的 `connections/` 目录提供通用 MCP 配置，需通过 WorkBuddy 的自定义连接器入口加载。",
+    )
     header = (
         "---\nname: rc-all-in-one\n"
-        "description: Guide users through vague work and daily-life requirements. Elicit missing context, read documents with source locations, explain and decompose requirements, update task checkboxes from conversation, persist progress and produce reviews. Chinese-first.\n"
-        "version: \"1.0.0\"\nauthor: Carlosxiaoqing\n"
+        "description: Guide vague work and daily-life requirements. Read website context through a generic WebMCP bridge, elicit missing information, review documents, explain goals, plan steps, track progress and produce reviews. Chinese-first.\n"
+        f'version: "{manifest["version"]}"\nauthor: Carlosxiaoqing\n'
         "display_name: 需求理解与推进\ndisplay_name_en: Requirements Companion\ncategory: productivity\n---\n\n"
-        "本技能整合背景引导、材料解读、需求拆分、进度保存和复盘。下面是统一工作指令。"
+        "本技能整合背景引导、材料解读、需求拆分、进度保存、复盘和网页上下文。下面是统一工作指令。"
         "各模块的说明和脚本位于当前技能目录的 `modules/` 下，按需读取对应的 `workflow.md`。\n\n"
     )
     (destination / "SKILL.md").write_text(header + body, encoding="utf-8")
@@ -104,7 +117,8 @@ def compatibility_skill(destination):
         "完整人工测试步骤见 docs/测试与反馈.md。\n\n"
         "文件解析和跨会话保存取决于宿主的读取、终端和写入能力。"
         "modules/rc-document-evidence/requirements.txt 列出 Office 与 PDF 的可选解析依赖。"
-        "脚本、模板、虚构示例和五项流程均随包提供。\n",
+        "六项流程、脚本和模板随包提供。网页能力还需在 WorkBuddy 的 MCP 管理入口加载 connections/ 中的连接配置，"
+        "详见 modules/rc-web-context/references/connection-guide.md。\n",
         encoding="utf-8",
     )
 
@@ -114,6 +128,8 @@ def main():
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()
     manifest = validate()
+    agent = (ROOT / manifest["agents"][0]).read_text(encoding="utf-8")
+    (ROOT / "专家说明.txt").write_text(agent.split("---", 2)[2].lstrip(), encoding="utf-8")
     args.out.mkdir(parents=True, exist_ok=True)
     version = manifest["version"]
     expert_zip = args.out / f"workbuddy-requirement-companion-v{version}.zip"
@@ -121,7 +137,7 @@ def main():
     archive_directory(ROOT, expert_zip)
     with tempfile.TemporaryDirectory() as temporary:
         destination = Path(temporary) / "rc-all-in-one"
-        compatibility_skill(destination)
+        compatibility_skill(destination, manifest)
         archive_directory(destination, skill_zip)
     checksums = []
     for path in (expert_zip, skill_zip):

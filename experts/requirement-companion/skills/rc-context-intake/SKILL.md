@@ -3,7 +3,7 @@ name: rc-context-intake
 description: Elicit missing context with low-effort adaptive questions, identify authoritative internal process evidence, and verify applicable public references. Use for vague work or daily-life requests, unknown procedures and users who do not know what information matters.
 description_zh: 通过低负担的渐进提问补充背景，寻找内部流程依据，核实公开资料的适用性。
 description_en: Guide progressive context elicitation and evidence-based clarification.
-version: "1.0.0"
+version: "1.1.0"
 author: Carlosxiaoqing
 display_name: 背景引导与信息补齐
 display_name_en: Context Elicitation

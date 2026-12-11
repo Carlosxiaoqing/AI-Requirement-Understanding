@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "rc-webmcp": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "chrome-devtools-mcp@1.16.0",
+        "--autoConnect",
+        "--categoryExperimentalWebmcp=true",
+        "--no-usage-statistics"
+      ]
+    }
+  }
+}

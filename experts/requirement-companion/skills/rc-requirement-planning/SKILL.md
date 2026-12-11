@@ -3,7 +3,7 @@ name: rc-requirement-planning
 description: Identify the user's actual problem, confirm the intended outcome, explain the situation in plain language and decompose requirements into proportionate, verifiable steps. Use for small requests, complex projects and changes of direction.
 description_zh: 定位真正要解决的问题，解释目标与卡点，按复杂度拆分可验证的行动步骤。
 description_en: Clarify goals and create understandable actionable plans.
-version: "1.0.0"
+version: "1.1.0"
 author: Carlosxiaoqing
 display_name: 需求理解与行动拆分
 display_name_en: Requirements Planning

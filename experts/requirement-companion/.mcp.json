@@ -1,0 +1,24 @@
+{
+  "mcpServers": {
+    "rc-webmcp": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "chrome-devtools-mcp@1.16.0",
+        "--autoConnect",
+        "--categoryExperimentalWebmcp=true",
+        "--no-usage-statistics"
+      ],
+      "x-workbuddy": {
+        "displayName": {"zh": "网页上下文 WebMCP", "en": "Web Context WebMCP"},
+        "description": {
+          "zh": "连接本地 Chrome，发现网站提供的 WebMCP 工具并读取当前事项的上下文。",
+          "en": "Connect to local Chrome, discover website WebMCP tools and read relevant task context."
+        },
+        "icon": "./avatars/expert.png",
+        "auth": {"type": "none"}
+      }
+    }
+  }
+}

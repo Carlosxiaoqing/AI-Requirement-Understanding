@@ -3,7 +3,7 @@ name: rc-progress-tracking
 description: Update stable task checkboxes from natural-language progress reports, distinguish partial completion and waiting, diagnose blockers, persist local case state and restore it across sessions. Use whenever an ongoing requirement changes or the user reports progress.
 description_zh: 根据口语反馈更新待办和阻塞，保存独立事项记录并从已有记录接续。
 description_en: Track conversational progress with persistent case records.
-version: "1.0.0"
+version: "1.1.0"
 author: Carlosxiaoqing
 display_name: 待办更新与事项接续
 display_name_en: Progress Tracking
