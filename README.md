@@ -2,10 +2,10 @@
 
 面向腾讯 WorkBuddy 国内版的专家与技能包，帮助用户补充背景、核对材料、理解需求、拆分步骤，并通过自然对话更新待办和复盘记录。
 
-## 下载 v1.2.0
+## 下载 v1.2.1
 
-- [下载专家 ZIP 包](https://github.com/Carlosxiaoqing/AI-Requirement-Understanding/raw/refs/heads/main/downloads/workbuddy-requirement-companion-v1.2.0.zip)
-- [下载兼容技能 ZIP 包](https://github.com/Carlosxiaoqing/AI-Requirement-Understanding/raw/refs/heads/main/downloads/workbuddy-requirement-companion-skill-v1.2.0.zip)
+- [下载专家 ZIP 包](https://github.com/Carlosxiaoqing/AI-Requirement-Understanding/raw/refs/heads/main/downloads/workbuddy-requirement-companion-v1.2.1.zip)
+- [下载兼容技能 ZIP 包](https://github.com/Carlosxiaoqing/AI-Requirement-Understanding/raw/refs/heads/main/downloads/workbuddy-requirement-companion-skill-v1.2.1.zip)
 - [安装与测试说明](experts/requirement-companion/先读我.md)
 - [文件 SHA-256 校验值](downloads/SHA256SUMS.txt)
 
@@ -22,9 +22,11 @@
 
 ## 验证范围
 
-文件解析、状态保存及连接配置已通过 36 项自动检查，8 种格式的虚构示例已完成提取。真实 MCP 连接已在两个工具不同的演示页面完成工具发现与上下文读取。完整记录见[测试报告](experts/requirement-companion/docs/测试报告.md)。
+文件解析、状态保存及连接配置已通过 38 项自动检查，8 种格式的虚构示例已完成提取。真实 MCP 连接已在两个工具不同的演示页面完成工具发现与上下文读取。完整记录见[测试报告](experts/requirement-companion/docs/测试报告.md)。
 
 ## 如何读网页
+
+首次需要本机 Chrome 但尚未连接时，专家会在对话中给出官方插件链接和安装步骤。回复「装好了」即可接续原任务。专家会区分浏览器连接、目标页共享和网站登录三种情况。
 
 1. 使用新版专家新建对话。升级用户若仍选中了旧版「网页上下文 WebMCP」（`rc-webmcp`），请在本次任务取消勾选。
 2. 使用 WorkBuddy 桌面端的浏览器操作（Browser Use），按需安装[腾讯官方 Chrome 扩展](https://chromewebstore.google.com/detail/workbuddy/ajnnogdfpilbhkeggdjlcokgglijmdde?hl=zh-CN)。

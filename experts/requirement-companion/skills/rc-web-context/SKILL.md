@@ -1,22 +1,35 @@
 ---
 name: rc-web-context
-description: Read the specific shared browser tab or link the user wants to understand. Prefer WorkBuddy Browser Use, use WebMCP when available, preserve coverage and ask for the smallest missing item.
-description_zh: 先读用户共享的当前网页或指定链接，按需用 WebMCP 补充信息，记录来源与缺口。
+description: Read the requested tab or link and guide Chrome extension setup when needed. Prefer WorkBuddy Browser Use, use WebMCP when available, preserve coverage and ask for the smallest missing item.
+description_zh: 读取共享页或任务链接，未连接时引导安装 WorkBuddy 官方 Chrome 插件，按需用 WebMCP。
 description_en: Read shared pages and task links with Browser Use or optional WebMCP.
-version: "1.2.0"
+version: "1.2.1"
 author: Carlosxiaoqing
 display_name: 网页上下文与 WebMCP
 display_name_en: Web Context and WebMCP
 category: productivity
 ---
 
-## 先读用户指定的页面
+## 首次连接 Chrome
+
+用户希望读取当前页或依赖本机登录的任务时，先看本次会话能否用 WorkBuddy 浏览器操作（Browser Use）。公开网页已有可读正文、已有材料足够或无需浏览器时跳过安装引导。用户明确问安装方法时直接提供官方链接。
+
+- 首次发现插件缺失、未连接，或用户需要本机 Chrome 但本次会话没有浏览器操作工具时，在对话内主动发出下面的引导。不要只让用户自行搜索、阅读文档或发送截图。不要默认推荐安装 MCP 工具、配置连接器或开启远程调试。
+- 若本次会话没有浏览器操作工具，用「当前会话没有提供浏览器操作，请先在 WorkBuddy 桌面端确认这项功能可用」说明限制。仍给出条件式安装指引，不把缺少工具等同于没装插件。若客户端已有官方安装提示，配合该提示说明下一步即可。
+
+> 我还没连上你使用的 Chrome。如果还没装插件，请用打开任务的 Chrome 访问 [WorkBuddy 官方插件](https://chromewebstore.google.com/detail/workbuddy/ajnnogdfpilbhkeggdjlcokgglijmdde?hl=zh-CN)，确认提供方是 Tencent Workbuddy，点击「添加至 Chrome」，按提示确认。保持 WorkBuddy 桌面端打开，回来告诉我「装好了」，我会继续读刚才的任务。
+
+- 已安装但未连接时不再提示安装。让用户确认在打开任务的 Chrome 配置中已启用 WorkBuddy 扩展，桌面端保持运行，再查看插件的连接状态。商店打不开时优先使用桌面端提供的官方安装入口，不推荐来路不明的安装包。
+- 用户回复「装好了」「已连接」或「好了」时，接续先前的读取请求，复用原任务链接和目标，检查连接并在可用时重试一次。仅在目标不明确时澄清。不把插件安装完成当作业务待办已完成。仍失败时说明实际卡点，不循环安装或重试。
+- 已连接但未共享目标页、网站未登录、没有事项权限或页面内容不完整时，按下节分别处理，不重复引导安装。用户不想安装、拒绝授权或环境不支持时，接受必要的截图或文字，沿用已有信息继续处理。
+
+## 读取指定页面
 
 只处理用户明确要求的页面和事项。读取前查看本次实际开放的浏览器操作（Browser Use）及网页工具，按宿主提供的名称及参数调用。不能仅凭安装了扩展、窗口标题或链接路径判断已连接、已登录或已读到正文。
 
 1. 当前页已共享或由本次 Browser Use 会话打开时，优先读取该页的可见内容。核对页面标题、事项编号、网址中的路径和区分事项的查询参数或片段。多个候选时只请用户确认目标，避免列出其他网页。含未保存修改时不要自动刷新。
 2. 有明确任务链接、没有匹配的共享页时，用 Browser Use 打开用户指定的普通 HTTP(S) 详情链接，在同一浏览器会话中读取。链接若会提交、登录授权、修改或下载，先核实用途。用户只想看现有页面时不另开。不要把内部地址提交给搜索引擎。
-3. 用户只说「看当前页」且看不到该页时，直接说「把任务链接发我，或把这个标签页共享给 WorkBuddy 就行」。不要猜当前页。没有浏览器工具时优先使用已提供的材料，缺正文只需一张截图或相关文字。可公开访问的普通页面可用宿主网页读取工具。
+3. 浏览器已连接，用户只说「看当前页」且看不到该页时，直接说「把任务链接发我，或把这个标签页共享给 WorkBuddy 就行」。不要猜当前页。可公开访问的普通页面可用宿主网页读取工具。
 4. 只看到登录页时，请用户在实际打开的窗口登录后继续；没有事项权限时说明缺口。不要索取密码、验证码、Cookie 或要求开启远程调试、修改浏览器开关。不要使用旧版 `rc-webmcp` 自动连接，也不要在连接失败后循环重试或换通道规避拒绝。
 5. 优先读取正文、状态、可见讨论和附件名称，按需展开明确无副作用的内容。跳过广告和无关导航。记录可见范围、折叠区、未加载的分页和未读附件。能够回答时直接解释，避免无意义的重复确认。
 

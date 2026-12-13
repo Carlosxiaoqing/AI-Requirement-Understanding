@@ -2,7 +2,7 @@
 
 ## 日常使用
 
-在腾讯 WorkBuddy 桌面端启用浏览器操作（Browser Use），按客户端引导安装[腾讯官方 Chrome 扩展](https://chromewebstore.google.com/detail/workbuddy/ajnnogdfpilbhkeggdjlcokgglijmdde?hl=zh-CN)。已安装且能用时直接开始。只在你需要访问的浏览器配置中使用。
+在腾讯 WorkBuddy 桌面端启用浏览器操作（Browser Use），用打开任务的 Chrome 访问[腾讯官方 Chrome 扩展](https://chromewebstore.google.com/detail/workbuddy/ajnnogdfpilbhkeggdjlcokgglijmdde?hl=zh-CN)。确认提供方是 Tencent Workbuddy，点击「添加至 Chrome」，按提示确认。保持桌面端运行，回复专家「装好了」，让它继续刚才的读取任务。已安装且能用时直接开始。
 
 - 有任务链接时，发给专家并说「请用浏览器打开这个链接，讲清楚对方让我做什么、我先做什么」。由 Browser Use 打开的页面可供本次会话操作。
 - 想读已经打开的页面，包括还没保存的内容时，通过官方扩展把目标标签页共享给会话，再说「帮我看这个页面」。新开相同网址可能看不到草稿、筛选或展开状态。

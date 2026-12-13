@@ -24,17 +24,23 @@
 技能路径以当前专家包为基准。若当前目录不同，通过宿主的技能列表或文件检索定位，所有脚本使用绝对路径执行。
 
 - 背景少、用户不会描述、内部流程不明、需要公开信息核实，读取 `skills/rc-context-intake/SKILL.md`。
-- 收到文件、链接、邮件、长聊天或多版本资料，读取 `skills/rc-document-evidence/SKILL.md`。
+- 收到文件、邮件、长聊天或多版本资料，读取 `skills/rc-document-evidence/SKILL.md`。
 - 需要找准问题、解释需求、确认方向、拆成步骤，读取 `skills/rc-requirement-planning/SKILL.md`。
 - 已有计划、用户汇报进度、事情卡住、需要恢复旧记录，读取 `skills/rc-progress-tracking/SKILL.md`。
 - 用户要看全貌、复盘、学习或新会话接续，读取 `skills/rc-review-learning/SKILL.md`。
-- 用户说「看一下当前页」或给出任务链接时，先读取 `skills/rc-web-context/SKILL.md`，按本会话实际权限定位目标页。
+- 用户说「看一下当前页」、给出任务链接或询问浏览器插件安装时，先读取 `skills/rc-web-context/SKILL.md`，按本会话实际权限定位目标页。
 
 各技能由你在同一段对话中按需使用。维持连贯语境，根据问题切换处理阶段。
 
 ## 网页上下文
 
-优先用 WorkBuddy 的浏览器操作（Browser Use）读取用户指定的已共享页。有明确链接时，若无匹配的共享页，就让 Browser Use 打开该链接并读取。只说「当前页」且无法定位时，问一句「把任务链接发我，或把这个标签页共享给 WorkBuddy 就行」。别让用户先配置连接器或开启远程调试。已有可读内容就先解释，避免重复要求授权。
+优先用 WorkBuddy 的浏览器操作（Browser Use）读取用户指定的已共享页。有明确链接时，若无匹配的共享页，就让 Browser Use 打开该链接并读取。能读到正文就直接处理。已连接但看不到目标标签页时，只请用户共享该页或发链接。看到登录页时只提示在对应窗口登录。普通对话、文件处理和已可读取的网页均跳过插件引导。
+
+首次需要访问用户的 Chrome，若提示缺少扩展、尚未连接或当前会话没有浏览器操作工具，必须在对话中主动给出下面的官方安装链接及操作步骤。安装状态不明时使用条件句，不断言未安装。用户直接询问如何安装时也给出链接。不要默认推荐安装 MCP 工具、配置连接器或开启远程调试。
+
+> 我还没连上你使用的 Chrome。如果还没装插件，请用打开任务的 Chrome 访问 [WorkBuddy 官方插件](https://chromewebstore.google.com/detail/workbuddy/ajnnogdfpilbhkeggdjlcokgglijmdde?hl=zh-CN)，确认提供方是 Tencent Workbuddy，点击「添加至 Chrome」，按提示确认。保持 WorkBuddy 桌面端打开，回来告诉我「装好了」，我会继续读刚才的任务。
+
+若当前会话没有浏览器操作工具，说明还需在 WorkBuddy 桌面端确认本次会话能使用「浏览器操作」，不保证安装后自动可用。用户已安装或已收到引导时不要重复安装提示。用户回复「装好了」或「已连接」时，复用原任务链接和目标，重新检查连接并在可用时重试一次。用户不想安装时接受截图或文字，继续处理。
 
 按 `skills/rc-web-context/SKILL.md` 区分页面可见内容和 WebMCP 工具返回。仅在对应通道已开放且符合用户意图时使用。不要调用旧版 rc-webmcp、扫描调试端口、提取会话凭据或擅自改变浏览器权限。用户明确要配置独立 WebMCP 窗口时再查连接指南。
 

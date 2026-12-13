@@ -321,6 +321,31 @@ class WebContextPackageTests(unittest.TestCase):
             self.assertNotIn("chrome://inspect", text)
             self.assertNotIn("chrome://flags", text)
 
+    def web_instruction_files(self):
+        agent = ROOT / "agents/requirement-companion.md"
+        return [agent if agent.is_file() else ROOT / "SKILL.md",
+                ROOT / "专家说明.txt", ROOT / "skills/rc-web-context/SKILL.md"]
+
+    def test_official_extension_guidance_in_conversation(self):
+        store_url = "https://chromewebstore.google.com/detail/workbuddy/ajnnogdfpilbhkeggdjlcokgglijmdde?hl=zh-CN"
+        for path in self.web_instruction_files():
+            with self.subTest(path=path):
+                text = path.read_text(encoding="utf-8")
+                self.assertIn(f"]({store_url})", text)
+                self.assertIn("添加至 Chrome", text)
+                self.assertIn("Tencent Workbuddy", text)
+                self.assertIn("不要默认推荐安装 MCP", text)
+
+    def test_resume_original_task_after_extension_setup(self):
+        for path in self.web_instruction_files():
+            with self.subTest(path=path):
+                text = path.read_text(encoding="utf-8")
+                self.assertIn("装好了", text)
+                self.assertIn("复用原任务链接", text)
+                self.assertIn("重试一次", text)
+                self.assertIn("不想安装", text)
+                self.assertIn("截图", text)
+
     def test_generic_workflow_and_connection_guide_are_bundled(self):
         skill = ROOT / "skills/rc-web-context/SKILL.md"
         text = skill.read_text(encoding="utf-8")
