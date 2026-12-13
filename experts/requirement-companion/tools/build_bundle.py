@@ -27,13 +27,16 @@ def validate():
     assert manifest["defaultInitPrompt"] == manifest["quickPrompts"][0]
     assert len(manifest["tags"]) == len(manifest["quickPrompts"]) == 3
     assert json.loads((ROOT / "settings.json").read_text())["agent"] == manifest["agentName"]
-    connector = json.loads((ROOT / ".mcp.json").read_text(encoding="utf-8"))
-    client_connector = json.loads((ROOT / "connections/workbuddy-mcp.json").read_text(encoding="utf-8"))
-    assert manifest["dependencies"]["mcpServers"] == "./.mcp.json"
-    assert {
-        key: value for key, value in connector["mcpServers"]["rc-webmcp"].items()
-        if key != "x-workbuddy"
-    } == client_connector["mcpServers"]["rc-webmcp"]
+    # WorkBuddy also auto-detects a root .mcp.json without a dependency.
+    assert "dependencies" not in manifest and not (ROOT / ".mcp.json").exists()
+
+    def connector_args(filename):
+        config = json.loads((ROOT / "connections" / filename).read_text(encoding="utf-8"))
+        return config["mcpServers"]["rc-webmcp-window"]["args"]
+
+    args = connector_args("workbuddy-mcp.json")
+    assert connector_args("workbuddy-mcp-windows.json") == ["/c", "npx", *args]
+    assert "--chromeArg=--enable-features=WebMCP" in args and "--autoConnect" not in args
     assert 40 <= len(manifest["displayDescription"]["zh"]) <= 50
     for relative in manifest["agents"] + manifest["skills"] + [manifest["avatar"]]:
         target = (ROOT / relative).resolve()
@@ -94,13 +97,9 @@ def compatibility_skill(destination, manifest):
             shutil.copyfile(source, target)
     body = (ROOT / "专家说明.txt").read_text(encoding="utf-8")
     body = body.replace("skills/rc-", "modules/rc-").replace("/SKILL.md", "/workflow.md")
-    body = body.replace(
-        "主包附带 `.mcp.json` 及 `connections/` 下的通用配置。",
-        "当前技能包的 `connections/` 目录提供通用 MCP 配置，需通过 WorkBuddy 的自定义连接器入口加载。",
-    )
     header = (
         "---\nname: rc-all-in-one\n"
-        "description: Guide vague work and daily-life requirements. Read website context through a generic WebMCP bridge, elicit missing information, review documents, explain goals, plan steps, track progress and produce reviews. Chinese-first.\n"
+        "description: Guide vague work and daily-life requirements. Read shared browser pages or use optional WebMCP tools, elicit missing information, review documents, explain goals, plan steps, track progress and produce reviews. Chinese-first.\n"
         f'version: "{manifest["version"]}"\nauthor: Carlosxiaoqing\n'
         "display_name: 需求理解与推进\ndisplay_name_en: Requirements Companion\ncategory: productivity\n---\n\n"
         "本技能整合背景引导、材料解读、需求拆分、进度保存、复盘和网页上下文。下面是统一工作指令。"
@@ -117,7 +116,7 @@ def compatibility_skill(destination, manifest):
         "完整人工测试步骤见 docs/测试与反馈.md。\n\n"
         "文件解析和跨会话保存取决于宿主的读取、终端和写入能力。"
         "modules/rc-document-evidence/requirements.txt 列出 Office 与 PDF 的可选解析依赖。"
-        "六项流程、脚本和模板随包提供。网页能力还需在 WorkBuddy 的 MCP 管理入口加载 connections/ 中的连接配置，"
+        "日常读网页优先使用 WorkBuddy 浏览器操作。connections/ 中的配置仅供可选 WebMCP 独立窗口使用，"
         "详见 modules/rc-web-context/references/connection-guide.md。\n",
         encoding="utf-8",
     )

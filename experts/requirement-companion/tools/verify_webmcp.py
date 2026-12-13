@@ -6,7 +6,8 @@ import asyncio
 import json
 import re
 import shutil
-import socket
+import subprocess
+import tempfile
 import threading
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
@@ -15,12 +16,6 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-
-
-def available_port():
-    with socket.socket() as listener:
-        listener.bind(("127.0.0.1", 0))
-        return listener.getsockname()[1]
 
 
 def content_text(result):
@@ -35,21 +30,21 @@ async def call(session, name, arguments):
 
 
 @asynccontextmanager
-async def bridge_session(script, debugging_port):
+async def bridge_session(args, profile):
     from mcp import ClientSession, StdioServerParameters
     from mcp.client.stdio import stdio_client
 
     node = shutil.which("node")
     if node is None:
         raise RuntimeError("Node.js is required")
+    # Exercise the same launch arguments as the optional user configuration.
+    config = json.loads((ROOT / "connections/workbuddy-mcp.json").read_text(encoding="utf-8"))
+    command = config["mcpServers"]["rc-webmcp-window"]["args"]
+    assert command[:2] == ["-y", "chrome-devtools-mcp@1.16.0"]
     parameters = StdioServerParameters(
         command=node,
-        args=[
-            str(script),
-            f"--browserUrl=http://127.0.0.1:{debugging_port}",
-            "--categoryExperimentalWebmcp=true",
-            "--no-usage-statistics",
-        ],
+        args=[str(args.bridge_script), *command[2:], "--headless",
+              f"--executablePath={args.chromium}", f"--userDataDir={profile}"],
     )
     async with stdio_client(parameters) as (reader, writer):
         async with ClientSession(reader, writer) as session:
@@ -58,8 +53,6 @@ async def bridge_session(script, debugging_port):
 
 
 async def verify(args):
-    from playwright.async_api import async_playwright
-
     html = (ROOT / "examples/webmcp-demo/index.html").read_bytes()
 
     class Handler(BaseHTTPRequestHandler):
@@ -76,71 +69,52 @@ async def verify(args):
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
-    debugging_port = available_port()
     results = []
     try:
-        async with async_playwright() as playwright:
-            browser = await playwright.chromium.launch(
-                executable_path=args.chromium,
-                headless=True,
-                args=[f"--remote-debugging-port={debugging_port}", "--enable-features=WebMCP"],
-            )
-            try:
-                context = await browser.new_context()
-                pages = []
-                for host, route, tool, expected in [
+        with tempfile.TemporaryDirectory() as profile:
+            async with bridge_session(args, profile) as session:
+                registry = await session.list_tools()
+                names = {tool.name for tool in registry.tools}
+                assert {"new_page", "list_webmcp_tools", "execute_webmcp_tool"} <= names
+                for host, route, tool_name, expected in [
                     ("127.0.0.1", "alpha", "read_work_item_context", "synthetic-alpha"),
                     ("localhost", "beta", "lookup_project_brief", "synthetic-beta"),
+                    ("127.0.0.1", "empty", None, None),
                 ]:
                     url = f"http://{host}:{server.server_port}/{route}"
-                    page = await context.new_page()
-                    await page.goto(url)
-                    await page.wait_for_selector('body[data-webmcp-ready="true"]', timeout=10000)
-                    pages.append((url, tool, expected))
-                async with bridge_session(args.bridge_script, debugging_port) as session:
-                    registry = await session.list_tools()
-                    names = {tool.name for tool in registry.tools}
-                    assert {"list_webmcp_tools", "execute_webmcp_tool"} <= names
+                    await call(session, "new_page", {"url": url})
                     listing = content_text(await call(session, "list_pages", {}))
-                    for url, tool_name, expected in pages:
-                        match = re.search(r"^\s*(\d+):[^\n]*\(" + re.escape(url) + r"\)", listing, re.M)
-                        if match is None:
-                            raise RuntimeError("Fixture page missing from bridge page list: " + listing)
-                        page_id = int(match.group(1))
-                        tools = content_text(await call(session, "list_webmcp_tools", {"pageId": page_id}))
-                        assert tool_name in tools, tools
-                        result = await call(session, "execute_webmcp_tool", {
-                            "pageId": page_id,
-                            "toolName": tool_name,
-                            "input": json.dumps({"reference": "demo"}),
-                        })
-                        output = content_text(result)
-                        assert expected in output, output
-                        assert "current_state" in output and "coverage" in output, output
-                        results.append({"page": url, "tool": tool_name, "expected_source": expected, "passed": True})
-                    empty_url = f"http://127.0.0.1:{server.server_port}/empty"
-                    empty = await context.new_page()
-                    await empty.goto(empty_url)
-                    listing = content_text(await call(session, "list_pages", {}))
-                    match = re.search(r"^\s*(\d+):[^\n]*\(" + re.escape(empty_url) + r"\)", listing, re.M)
+                    match = re.search(r"^\s*(\d+):[^\n]*\(" + re.escape(url) + r"\)", listing, re.M)
                     assert match, listing
-                    empty_tools = content_text(await call(session, "list_webmcp_tools", {"pageId": int(match.group(1))}))
-                    assert "read_work_item_context" not in empty_tools
-                    assert "lookup_project_brief" not in empty_tools
-                    results.append({"scenario": "no cross-page tool leakage", "passed": True})
-                report = {
-                    "verified_at": datetime.now(timezone.utc).isoformat(),
-                    "browser_version": browser.version,
-                    "bridge_version": "1.16.0",
-                    "transport": "real MCP stdio and Chrome DevTools connection",
-                    "checks": results,
-                    "private_site_authenticated_test": "not performed",
-                }
-                args.output.parent.mkdir(parents=True, exist_ok=True)
-                args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-                print(json.dumps(report, ensure_ascii=False, indent=2))
-            finally:
-                await browser.close()
+                    page_id = int(match.group(1))
+                    tools = content_text(await call(session, "list_webmcp_tools", {"pageId": page_id}))
+                    if tool_name is None:
+                        assert "read_work_item_context" not in tools and "lookup_project_brief" not in tools, tools
+                        results.append({"scenario": "no cross-page tool leakage", "passed": True})
+                        continue
+                    assert tool_name in tools, tools
+                    result = await call(session, "execute_webmcp_tool", {
+                        "pageId": page_id,
+                        "toolName": tool_name,
+                        "input": json.dumps({"reference": "demo"}),
+                    })
+                    output = content_text(result)
+                    assert expected in output, output
+                    assert "current_state" in output and "coverage" in output, output
+                    results.append({"page": url, "tool": tool_name, "expected_source": expected, "passed": True})
+                assert not (Path(profile) / "DevToolsActivePort").exists()
+        report = {
+            "verified_at": datetime.now(timezone.utc).isoformat(),
+            "browser_version": subprocess.check_output([args.chromium, "--version"], text=True).strip(),
+            "bridge_version": "1.16.0",
+            "transport": "MCP stdio, separate headless profile launched by bridge, no DevToolsActivePort",
+            "checks": results,
+            "workbuddy_browser_use": "not tested",
+            "private_site_authenticated_test": "not performed",
+        }
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps(report, ensure_ascii=False, indent=2))
     finally:
         server.shutdown()
         server.server_close()

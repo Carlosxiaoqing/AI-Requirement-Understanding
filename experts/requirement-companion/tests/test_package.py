@@ -284,34 +284,42 @@ class StateTests(unittest.TestCase):
 
 class WebContextPackageTests(unittest.TestCase):
     def connector(self):
-        return json.loads((ROOT / "connections/workbuddy-mcp.json").read_text())["mcpServers"]["rc-webmcp"]
+        return json.loads((ROOT / "connections/workbuddy-mcp.json").read_text())["mcpServers"]["rc-webmcp-window"]
 
     def test_bridge_is_pinned_and_webmcp_enabled(self):
         connector = self.connector()
         self.assertEqual(connector["command"], "npx")
         self.assertIn("chrome-devtools-mcp@1.16.0", connector["args"])
         self.assertIn("--categoryExperimentalWebmcp=true", connector["args"])
-        self.assertIn("--autoConnect", connector["args"])
+        self.assertIn("--chromeArg=--enable-features=WebMCP", connector["args"])
         self.assertFalse(any("InsecureCerts" in arg or "ignore-certificate" in arg for arg in connector["args"]))
 
     def test_windows_configuration_preserves_bridge_arguments(self):
-        connector = json.loads((ROOT / "connections/workbuddy-mcp-windows.json").read_text())["mcpServers"]["rc-webmcp"]
+        connector = json.loads((ROOT / "connections/workbuddy-mcp-windows.json").read_text())["mcpServers"]["rc-webmcp-window"]
         self.assertEqual(connector["command"], "cmd")
         self.assertEqual(connector["args"][:2], ["/c", "npx"])
         self.assertEqual(connector["args"][2:], self.connector()["args"])
 
-    def test_plugin_and_manual_connector_match(self):
-        plugin = ROOT / ".mcp.json"
-        if plugin.exists():
-            server = json.loads(plugin.read_text())["mcpServers"]["rc-webmcp"]
-            runtime = {key: value for key, value in server.items() if key != "x-workbuddy"}
-            self.assertEqual(runtime, self.connector())
-            self.assertEqual(server["x-workbuddy"]["auth"]["type"], "none")
-            manifest = json.loads((ROOT / ".codebuddy-plugin/plugin.json").read_text())
-            self.assertEqual(manifest["dependencies"]["mcpServers"], "./.mcp.json")
+    def test_no_automatic_connector_prompt(self):
+        self.assertFalse((ROOT / ".mcp.json").exists())
+        manifest = ROOT / ".codebuddy-plugin/plugin.json"
+        if manifest.exists():
+            self.assertNotIn("dependencies", json.loads(manifest.read_text()))
         else:
             self.assertTrue((ROOT / "SKILL.md").exists())
-            self.assertTrue((ROOT / "connections/workbuddy-mcp.json").exists())
+
+    def test_optional_window_cannot_attach_to_daily_chrome(self):
+        args = self.connector()["args"]
+        for flag in ("--autoConnect", "--browserUrl", "--wsEndpoint", "--userDataDir", "--remote-debugging-port"):
+            self.assertFalse(any(flag in arg for arg in args), flag)
+
+    def test_default_instructions_prioritize_browser_use(self):
+        for path in [ROOT / "专家说明.txt", ROOT / "skills/rc-web-context/SKILL.md"]:
+            text = path.read_text(encoding="utf-8")
+            self.assertIn("Browser Use", text)
+            self.assertIn("共享", text)
+            self.assertNotIn("chrome://inspect", text)
+            self.assertNotIn("chrome://flags", text)
 
     def test_generic_workflow_and_connection_guide_are_bundled(self):
         skill = ROOT / "skills/rc-web-context/SKILL.md"

@@ -1,7 +1,7 @@
-# 需求理解与推进专家 v1.1.0
+# 需求理解与推进专家 v1.2.0
 
-提供背景引导、文件解读、需求拆分、待办更新、复盘，以及通过通用 WebMCP 工具读取网页上下文的六项能力。
+提供背景引导、文件解读、需求拆分、待办更新、复盘，以及读取已共享网页或使用可选 WebMCP 工具的六项能力。
 
-安装与使用见 `先读我.md`。主包声明了 `rc-webmcp` 连接依赖，手动配置和浏览器准备见 `skills/rc-web-context/references/connection-guide.md`，两种客户端配置位于 `connections/`。
+安装与使用见 `先读我.md`。将任务链接发送给专家，或向 WorkBuddy 共享已打开的目标页。默认使用宿主提供的浏览器操作，无需手动开启远程调试。独立 WebMCP 窗口为可选功能，详见 `skills/rc-web-context/references/connection-guide.md`。
 
 测试范围见 `docs/测试报告.md`。真实网站需要使用已登录且有权限的浏览器会话。

@@ -1,9 +1,8 @@
 {
   "name": "requirement-companion",
-  "version": "1.1.0",
-  "description": "Chinese-first requirements companion for work and daily life. Reads website context through a generic WebMCP bridge, guides context elicitation, reads documents, clarifies goals, plans actionable steps and tracks progress.",
+  "version": "1.2.0",
+  "description": "Chinese-first requirements companion for work and daily life. Reads shared browser pages and optionally discovers WebMCP tools, guides context elicitation, reads documents, clarifies goals, plans actionable steps and tracks progress.",
   "author": {"name": "Carlosxiaoqing", "email": ""},
-  "dependencies": {"mcpServers": "./.mcp.json"},
   "agents": ["./agents/requirement-companion.md"],
   "skills": [
     "./skills/rc-context-intake",
