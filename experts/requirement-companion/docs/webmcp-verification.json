@@ -1,23 +1,29 @@
 {
-  "verified_at": "2026-12-13T01:38:38.632241+00:00",
+  "verified_at": "2026-12-17T04:59:22.161715+00:00",
   "browser_version": "Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)",
   "bridge_version": "1.16.0",
   "transport": "MCP stdio, separate headless profile launched by bridge, no DevToolsActivePort",
   "checks": [
     {
-      "page": "http://127.0.0.1:38829/alpha",
+      "page": "http://127.0.0.1:39987/alpha",
       "tool": "read_work_item_context",
       "expected_source": "synthetic-alpha",
       "passed": true
     },
     {
-      "page": "http://localhost:38829/beta",
+      "page": "http://localhost:39987/beta",
       "tool": "lookup_project_brief",
       "expected_source": "synthetic-beta",
       "passed": true
     },
     {
-      "scenario": "no cross-page tool leakage",
+      "scenario": "empty page, no tool leakage or reload",
+      "passed": true
+    },
+    {
+      "page": "http://127.0.0.1:39987/retry",
+      "tool": "read_work_item_context",
+      "expected_source": "synthetic-alpha",
       "passed": true
     }
   ],

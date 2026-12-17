@@ -2,10 +2,10 @@
 
 面向腾讯 WorkBuddy 国内版的专家与技能包，帮助用户补充背景、核对材料、理解需求、拆分步骤，并通过自然对话更新待办和复盘记录。
 
-## 下载 v1.2.1
+## 下载 v1.3.0
 
-- [下载专家 ZIP 包](https://github.com/Carlosxiaoqing/AI-Requirement-Understanding/raw/refs/heads/main/downloads/workbuddy-requirement-companion-v1.2.1.zip)
-- [下载兼容技能 ZIP 包](https://github.com/Carlosxiaoqing/AI-Requirement-Understanding/raw/refs/heads/main/downloads/workbuddy-requirement-companion-skill-v1.2.1.zip)
+- [下载专家 ZIP 包](https://github.com/Carlosxiaoqing/AI-Requirement-Understanding/raw/refs/heads/main/downloads/workbuddy-requirement-companion-v1.3.0.zip)
+- [下载兼容技能 ZIP 包](https://github.com/Carlosxiaoqing/AI-Requirement-Understanding/raw/refs/heads/main/downloads/workbuddy-requirement-companion-skill-v1.3.0.zip)
 - [安装与测试说明](experts/requirement-companion/先读我.md)
 - [文件 SHA-256 校验值](downloads/SHA256SUMS.txt)
 
@@ -20,9 +20,13 @@
 - 根据自然语言反馈更新勾选框，区分进行中、等待、受阻和完成。
 - 保存独立事项记录，支持接续、当前全貌、复盘和经验整理。
 
+## 网页读取与缺口核对
+
+专家优先使用本次会话已共享的目标页。仅在授权、隔离和目标都能核实的情况下，才用可选窗口读取结构化数据。无法确认时跳过该通道。每轮报告正文、状态、讨论和附件的读取范围，关键材料未读时暂缓受影响的决定。底层访问控制依赖宿主和浏览器，脚本只根据输入信号提供建议。
+
 ## 验证范围
 
-文件解析、状态保存及连接配置已通过 38 项自动检查，8 种格式的虚构示例已完成提取。真实 MCP 连接已在两个工具不同的演示页面完成工具发现与上下文读取。完整记录见[测试报告](experts/requirement-companion/docs/测试报告.md)。
+文件解析、状态保存及连接配置已通过 55 项自动检查，8 种格式的虚构示例已完成提取。另通过 8 个脚本自检和 4 个本地浏览器场景，包括空列表停止和安全刷新后读取。完整记录见[测试报告](experts/requirement-companion/docs/测试报告.md)。
 
 ## 如何读网页
 
@@ -48,5 +52,5 @@ python -m unittest discover -s tests -v
 Office 与 PDF 解析依赖列在 `skills/rc-document-evidence/requirements.txt`。复现打包时运行以下命令。
 
 ```sh
-python tools/build_bundle.py --out <输出目录>
+python tools/build_bundle.py --out ../../build
 ```

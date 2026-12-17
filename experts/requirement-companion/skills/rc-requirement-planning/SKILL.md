@@ -3,7 +3,7 @@ name: rc-requirement-planning
 description: Identify the user's actual problem, confirm the intended outcome, explain the situation in plain language and decompose requirements into proportionate, verifiable steps. Use for small requests, complex projects and changes of direction.
 description_zh: 定位真正要解决的问题，解释目标与卡点，按复杂度拆分可验证的行动步骤。
 description_en: Clarify goals and create understandable actionable plans.
-version: "1.2.1"
+version: "1.3.0"
 author: Carlosxiaoqing
 display_name: 需求理解与行动拆分
 display_name_en: Requirements Planning
@@ -15,6 +15,8 @@ category: productivity
 从材料中识别用户想达到的结果、目前的障碍、涉及的人、已明确的约束和完成标准。把用户提出的某种做法视为可能的行动方案，核实它与目标的关系。例如“重做整张表”可能源自“审批人找不到合计金额”。需要先明确用户真正希望改善什么。
 
 事实充分时直接形成计划。存在影响方向的多种解释时，用用户听得懂的选项确认。用户明确指示按某个目标执行即可视为确认，无需重复等待一句固定的确认口令。
+
+收到网页读取结果时先用覆盖范围判断缺口的影响。附件可见但未解析、讨论仅取部分时，核对是否可能改变目标、责任人、期限或验收标准。次要缺口标注后继续，关键缺口先安排核实，重要冲突暂缓受影响的决定。已能确定的独立步骤照常推进，避免把推测写成确定要求。
 
 ## 先解释
 

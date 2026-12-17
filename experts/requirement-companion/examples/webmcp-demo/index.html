@@ -16,6 +16,11 @@
         return;
       }
       const isBeta = location.pathname.endsWith("/beta");
+      if (location.pathname.endsWith("/retry") && !sessionStorage.getItem("visited")) {
+        sessionStorage.setItem("visited", "1");
+        status.textContent = "虚构的只读页面，刷新一次后注册工具。";
+        return;
+      }
       const isEmpty = location.pathname.endsWith("/empty");
       if (isEmpty) {
         status.textContent = "这个测试页面没有注册工具。";

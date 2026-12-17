@@ -17,7 +17,13 @@ IGNORED = {"__pycache__", ".pytest_cache", ".DS_Store"}
 
 
 def files_in(directory):
-    return sorted(path for path in directory.rglob("*") if path.is_file() and not IGNORED.intersection(path.parts) and path.suffix != ".pyc")
+    return sorted(
+        path for path in directory.rglob("*")
+        if path.is_file() and not path.is_symlink()
+        and not IGNORED.intersection(path.relative_to(directory).parts)
+        and path.relative_to(directory).parts[0] != "build"
+        and path.suffix.lower() not in {".pyc", ".zip"}
+    )
 
 
 def validate():
@@ -126,6 +132,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()
+    output = args.out.resolve()
+    if output.is_relative_to(ROOT) and not output.is_relative_to(ROOT / "build"):
+        parser.error("Use build/ or a directory outside the expert source tree")
     manifest = validate()
     agent = (ROOT / manifest["agents"][0]).read_text(encoding="utf-8")
     (ROOT / "专家说明.txt").write_text(agent.split("---", 2)[2].lstrip(), encoding="utf-8")

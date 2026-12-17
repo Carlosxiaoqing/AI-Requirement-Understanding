@@ -1,6 +1,6 @@
 {
   "name": "requirement-companion",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "description": "Chinese-first requirements companion for work and daily life. Reads shared browser pages and optionally discovers WebMCP tools, guides context elicitation, reads documents, clarifies goals, plans actionable steps and tracks progress.",
   "author": {"name": "Carlosxiaoqing", "email": ""},
   "agents": ["./agents/requirement-companion.md"],

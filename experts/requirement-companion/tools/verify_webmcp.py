@@ -5,6 +5,7 @@ import argparse
 import asyncio
 import json
 import re
+import runpy
 import shutil
 import subprocess
 import tempfile
@@ -53,6 +54,7 @@ async def bridge_session(args, profile):
 
 
 async def verify(args):
+    decide = runpy.run_path(str(ROOT / "skills/rc-web-context/scripts/detect_channels.py"))["decide"]
     html = (ROOT / "examples/webmcp-demo/index.html").read_bytes()
 
     class Handler(BaseHTTPRequestHandler):
@@ -80,19 +82,43 @@ async def verify(args):
                     ("127.0.0.1", "alpha", "read_work_item_context", "synthetic-alpha"),
                     ("localhost", "beta", "lookup_project_brief", "synthetic-beta"),
                     ("127.0.0.1", "empty", None, None),
+                    ("127.0.0.1", "retry", "read_work_item_context", "synthetic-alpha"),
                 ]:
                     url = f"http://{host}:{server.server_port}/{route}"
-                    await call(session, "new_page", {"url": url})
-                    listing = content_text(await call(session, "list_pages", {}))
+                    # The verifier itself created this fresh profile, solely for these fixtures.
+                    web = {"connector_enabled": True, "authorized": True, "profile_isolated": True}
+                    observation = {"has_target_url": True, "webmcp_requested": True, "webmcp": web}
+                    assert decide(observation)["channel"] == "webmcp_open"
+                    listing = content_text(await call(session, "new_page", {"url": url}))
                     match = re.search(r"^\s*(\d+):[^\n]*\(" + re.escape(url) + r"\)", listing, re.M)
                     assert match, listing
                     page_id = int(match.group(1))
-                    tools = content_text(await call(session, "list_webmcp_tools", {"pageId": page_id}))
-                    if tool_name is None:
-                        assert "read_work_item_context" not in tools and "lookup_project_brief" not in tools, tools
-                        results.append({"scenario": "no cross-page tool leakage", "passed": True})
-                        continue
-                    assert tool_name in tools, tools
+                    web["target_matches"] = True
+                    assert decide(observation)["channel"] == "discover"
+
+                    async def discover():
+                        tools = content_text(await call(session, "list_webmcp_tools", {"pageId": page_id}))
+                        seen = [name for name in ("read_work_item_context", "lookup_project_brief") if name in tools]
+                        web.update(tools_listed=len(seen), read_tool_available=tool_name in seen)
+                        return decide(observation)["channel"]
+
+                    action = await discover()
+                    if route in ("empty", "retry"):
+                        assert action == "retry_discovery", action
+                        await asyncio.sleep(0.25)
+                        web.update(site_retry=1, page_ready=True, safe_to_reload=route == "retry",
+                                   unsaved_changes=False)
+                        action = await discover()
+                        if route == "empty":
+                            assert action == "fallback" and web["tools_listed"] == 0
+                            results.append({"scenario": "empty page, no tool leakage or reload", "passed": True})
+                            continue
+                        assert action == "retry_reload", action
+                        loaded = await call(session, "navigate_page", {"pageId": page_id, "type": "reload"})
+                        assert url in content_text(loaded)
+                        web.update(site_retry=2)
+                        action = await discover()
+                    assert action == "webmcp_window" and web["tools_listed"] == 1, action
                     result = await call(session, "execute_webmcp_tool", {
                         "pageId": page_id,
                         "toolName": tool_name,

@@ -6,7 +6,7 @@
 
 **用于交叉核对的公开资料**
 
-- 官方专家包配置文档提供基础目录、必填字段、Agent 定义、MCP 依赖、头像与行业分类。v1.2.1 按此校验核心字段，分类使用 `10-ProjectQuality`。[官方配置说明](https://open.workbuddy.cn/docs/expert)
+- 官方专家包配置文档提供基础目录、必填字段、Agent 定义、MCP 依赖、头像与行业分类。v1.3.0 按此校验核心字段，分类使用 `10-ProjectQuality`。[官方配置说明](https://open.workbuddy.cn/docs/expert)
 - 社区公开的单专家包示例，包含清单、角色文件与技能注册。固定核对版本为 `4600d6675933abf4123f55b6917f0dc42d1620c3`。[单专家清单](https://github.com/adsorgcn/WorkBuddy/blob/4600d6675933abf4123f55b6917f0dc42d1620c3/experts/ilang-wechat-awesome/.codebuddy-plugin/plugin.json)
 - 同一项目的打包脚本将专家目录作为 ZIP 的顶层目录。该脚本还包含作者项目自己的内容检查规则，本包只参考其文件结构和打包层级。[打包实现](https://github.com/adsorgcn/WorkBuddy/blob/4600d6675933abf4123f55b6917f0dc42d1620c3/scripts/build_packages.py)
 - 社区同步的 WorkBuddy 专家目录中，同样可见单专家清单结构。核对版本为 `b26868825e8cb1bb0d9ffb181bd2252dc8f410bd`。[同步示例](https://github.com/ahang1598/doubao-workbuddy-qwenwork-skills/blob/b26868825e8cb1bb0d9ffb181bd2252dc8f410bd/workbuddy/experts/academic-expert/.codebuddy-plugin/plugin.json)
@@ -22,8 +22,10 @@
 
 **宿主集成条件**
 
-v1.2.1 不声明 MCP 依赖，根目录也没有会被自动加载的 `.mcp.json`。普通网页读取优先使用 WorkBuddy 已提供的 Browser Use。官方扩展仅操作本地会话打开或用户明确共享的标签页。工具权限由宿主分配，具体版本是否向专家开放及其授权提示仍需实测。
+v1.3.0 不声明 MCP 依赖，根目录也没有会被自动加载的 `.mcp.json`。普通网页读取优先使用 WorkBuddy 已提供的 Browser Use。官方扩展仅操作本地会话打开或用户明确共享的标签页。工具权限由宿主分配，具体版本是否向专家开放及其授权提示仍需实测。
 
 两种包的 `connections/` 均提供可选的独立 WebMCP 窗口配置，固定使用 `chrome-devtools-mcp@1.16.0`。该窗口的 MCP 传输及两个演示页面的工具调用已经验证。配置方式和官方扩展链接见网页连接指南。
+
+`skills/rc-web-context/scripts/detect_channels.py` 使用 Python 标准库，根据宿主提供的观测选择下一步。它不连接浏览器，不能独立验证宿主权限。可选的 channels.json 只存短期提示。信号与缓存规则见网页技能的 references/channel-signals.md。
 
 第三方业务数据的写入、后台提醒和原生勾选组件取决于宿主及网站提供的对应能力。当前测试覆盖见测试报告。
